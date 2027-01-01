@@ -7,7 +7,7 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined })
 import { POST } from "@/app/api/analyst/ask/route";
 import { getDb } from "@/db";
 import { aiCalls, merchantUsers, user } from "@/db/schema";
-import { answerQuestion, chatTools, type ChatEvent } from "@/lib/ai/analyst-chat";
+import { answerQuestion, chatTools, inDollars, type ChatEvent } from "@/lib/ai/analyst-chat";
 import { AiQuotaExceeded, AiRefused } from "@/lib/ai/client";
 import { customerKey } from "@/lib/crypto/tenant";
 import { seedHistory } from "@/lib/demo/history";
@@ -112,6 +112,29 @@ describe("questions to the Analyst", () => {
       expect(await collect(answerQuestion(question, shop, actor, signal, client))).toContainEqual({ text: "Sorry." });
       expect(results(asked)[0].is_error).toBe(true);
     }
+  });
+  it("hands amounts over as dollars, whatever unit they are stored in", async () => {
+    expect(inDollars({ monthlyCostCents: 5067, costCents90: 15200, days: 30, runs: [{ amountCents: 5 }], at: null })).toEqual({ monthlyCost: "$50.67", cost90: "$152.00", days: 30, runs: [{ amount: "$0.05" }], at: null });
+    expect(inDollars({ progress: { type: "SPEND_MILESTONE", current: 1250, target: 4000, rewardCents: 300 } })).toEqual({ progress: { type: "SPEND_MILESTONE", current: "$12.50", target: "$40.00", reward: "$3.00" } });
+    expect(inDollars({ progress: { type: "VISIT_MILESTONE", current: 4, target: 5 } })).toEqual({ progress: { type: "VISIT_MILESTONE", current: 4, target: 5 } });
+    expect(inDollars({ progress_kind: "spend", progress_current: "1250", spend_90d: "12.5" })).toEqual({ progress_kind: "spend", progress_current: "$12.50", spend_90d: "$12.50" });
+    const shop = await fixture(),
+      actor = await owner(shop);
+    await purchase(shop, { id: "A", account: "BUYER_A", amount: 550 });
+    for (const [name, input] of [["list_regulars", { order: "highest_spend", limit: 1 }], ["daily_activity", { days: 2 }], ["program_metrics", { days: 30 }], ["backtest_rule", { changes: {} }]] as const) {
+      const { client, asked } = fakeClaude(call(name, input), say("ok"));
+      await collect(answerQuestion(question, shop, actor, signal, client));
+      expect(results(asked)[0].content, name).toMatch(/"\$\d+\.\d\d"/);
+      expect(results(asked)[0].content, name).not.toMatch(/Cents\d*"/);
+    }
+  });
+  it("adds the days up itself", async () => {
+    const shop = await fixture(),
+      actor = await owner(shop);
+    for (const [id, daysAgo, amount] of [["A", 0, 550], ["B", 1, 1005], ["C", 2, 320]] as const) await purchase(shop, { id, account: id, amount, at: new Date(Date.now() - daysAgo * 86400000) });
+    const { client, asked } = fakeClaude(call("daily_activity", { days: 5 }), say("ok"));
+    await collect(answerQuestion(question, shop, actor, signal, client));
+    expect(results(asked)[0].content).toContain('"total":{"visits":3,"qualifying_visits":3,"revenue":"$18.75"');
   });
   it("must answer on the fifth call", async () => {
     const shop = await fixture(),
