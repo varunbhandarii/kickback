@@ -84,6 +84,31 @@ export function WatchCard({ unavailable, lastRunId }: { unavailable?: string; la
   );
 }
 
+/** For a copy that has no shared buyer logins to hand out. */
+export function OwnAccountCard({ closed }: { closed?: string }) {
+  return (
+    <Card icon="receipt" title="Pay as a customer" meta="Your own PayPal sandbox account · about 2 minutes">
+      <ol className="flex flex-col gap-2 text-ink-2" style={{ fontSize: 15, lineHeight: 1.55, paddingLeft: 20, listStyle: "decimal" }}>
+        <li>
+          Use a personal sandbox account from{" "}
+          <a href="https://developer.paypal.com/dashboard/accounts">developer.paypal.com</a>. It is free and holds
+          test money only.
+        </li>
+        <li>Pick any item from $3.00 on Rosa&apos;s pay page and pay with PayPal.</li>
+        <li>The thank-you screen shows your first visit of five. Payments within two hours count as one visit.</li>
+      </ol>
+      {closed ? (
+        <Problem state={{ error: closed }} />
+      ) : (
+        <Link href="/pay/rosas" className="btn btn-primary">
+          Open Rosa&apos;s pay page
+          <Icon name="arrowRight" size={16} />
+        </Link>
+      )}
+    </Card>
+  );
+}
+
 export function PayCard({ initial, closed, venmoNote }: { initial: BuyerState; closed?: string; venmoNote: string }) {
   const [state, action] = useActionState<BuyerState>(getDemoBuyer, initial);
   const buyer = state.buyer;

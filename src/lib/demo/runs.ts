@@ -207,7 +207,7 @@ export async function executeDemoRun(id: string) {
     const sent = await settleReward(reward.id, { deadline });
     const [row] = await getDb().select().from(rewards).where(eq(rewards.id, reward.id));
     if (!sent.claimed || !row?.refundId)
-      throw new RunProblem("The reward is waiting to be sent; the cron will retry it shortly.");
+      throw new RunProblem("The reward is waiting to be sent; the next hourly job will send it.");
     rewarded = true;
     await step(id, "refund_sent", { refundId: row.refundId, note: row.note });
   } catch (e) {

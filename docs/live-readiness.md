@@ -9,10 +9,10 @@ The merchant-owned app connection is an alternative credential arrangement, not 
 Before live operation:
 
 - Obtain platform/product permission and review loyalty refunds, customer-facing terms, sales-tax treatment, retention, dispute handling and merchant consent with the appropriate advisers.
-- Establish production operator contact details, privacy/deletion processes, a verified email sender and a final pricing agreement.
+- Establish production operator contact details, privacy/deletion processes, a verified email sender and a pricing agreement.
 - Use production app credentials and independently verify webhooks, merchant identity, budgets, reconciliation and recovery. Sandbox wallet eligibility is not evidence of live availability.
 - Establish production licenses for dashboard components and operational monitoring, backups, restore tests and incident ownership.
 - Collect and review CSP reports before considering an enforced policy. The current policy is report-only and allows inline scripts/styles.
-- Review Render user API-key access, isolate operational credentials as appropriate, and rotate temporary integration keys.
+- Isolate operational credentials as appropriate and rotate temporary integration keys.
 
 Kickback's refund-count and reward-to-revenue ceilings are product guardrails. They are not thresholds approved by PayPal, and PayPal may still count a loyalty reward as a refund in its risk models. The cohort chart describes observed repeat visits; it does not measure causal program lift.

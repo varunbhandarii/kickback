@@ -2,7 +2,7 @@
 
 Kickback retains merchant-specific pseudonymous wallet keys, payment identifiers, visit progress, and reward states for the sandbox program. Provider account IDs are used in memory to derive keys, then discarded. Payer names, email addresses, phone numbers, and Venmo usernames are not stored in the loyalty ledger.
 
-Raw webhook payloads expire after 47 hours and are purged every five minutes. Outages can delay physical deletion; rows older than 48 hours trigger an alert. Minimal event receipts remain for duplicate prevention. Pseudonymous keys remain linkable, so this is not a claim of anonymity or a retention-policy exemption.
+An hourly job deletes raw webhook payloads before they are 48 hours old. Outages can delay physical deletion; older rows trigger an alert. Minimal event receipts remain for duplicate prevention. Pseudonymous keys remain linkable, so this is not a claim of anonymity or a retention-policy exemption.
 
 No marketing is sent and no customer profiles are shared across merchants. Pay another way through the merchant to opt out; revoke sandbox permissions in PayPal settings to disconnect. Production retention, consent, provider approval, and contact details must be established before live use.
 
@@ -19,7 +19,7 @@ Conversations are scoped to their business, capped at 20 threads and deleted aft
 | Provider payer ID                                        | Used in memory to derive the business-specific key; not retained in the loyalty ledger. It may occur in transient raw webhooks.                                                                                             |
 | Pseudonymous key, wallets, visits, amounts and progress  | Business-specific recognition and eligibility, retained while connected; removed by scheduled tenant purge within 48 hours of disconnection.                                                                                |
 | Orders, captures, rewards, refund IDs and disputes       | Settlement, reconciliation and duplicate protection; tenant ledger removed on purge.                                                                                                                                        |
-| Raw signed webhook payload                               | Dispatch/recovery, expires after 47 hours; five-minute cleanup targets deletion within 48 hours.                                                                                                                            |
+| Raw signed webhook payload                               | Dispatch/recovery; an hourly job deletes it within 48 hours.                                                                                                                            |
 | Merchant sign-in, business configuration and memberships | Authentication and reconnection; retained separately from the customer/payment purge. API secrets are tenant-bound encrypted and deleted on purge.                                                                          |
 | Audit and consent records                                | Operational accountability, up to 90 days; payment/customer identifiers are scrubbed on tenant purge.                                                                                                                       |
 | Cockpit conversations                                    | Up to 20 threads per business, deleted after 30 idle days; tool-turn cache expires after 24 hours.                                                                                                                          |

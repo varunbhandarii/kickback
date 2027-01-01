@@ -8,7 +8,7 @@ const kept: [string, string, string][] = [
     "While the business is connected",
   ],
   ["Transaction Search responses", "Processed in memory only", "Not stored"],
-  ["Raw webhook payloads", "Signed payment events from PayPal", "Expire after 47 hours, deleted within 48"],
+  ["Raw webhook payloads", "Signed payment events from PayPal", "Deleted within 48 hours"],
   [
     "Merchant account",
     "Sign-in email, business details, hashed password, sessions, connection permissions, consent record",
@@ -73,8 +73,8 @@ export default function Privacy() {
       </p>
       <p>
         Transaction Search responses are processed in memory; we store no raw Search rows. Signed payment
-        webhooks may temporarily contain provider data. Raw webhook payloads expire after 47 hours and a job
-        removes them every five minutes, targeting deletion within 48 hours. Outages can delay physical deletion.
+        webhooks may temporarily contain provider data. An hourly job deletes raw webhook payloads before they
+        are 48 hours old. Outages can delay physical deletion.
         Minimal event receipts remain for duplicate protection.
       </p>
 
@@ -122,7 +122,7 @@ export default function Privacy() {
       <p>
         Audit records expire after 90 days; tenant deletion removes their customer/payment identifiers sooner.
         Order request fingerprints expire after seven days. Hosting, authentication email delivery when
-        configured, and payment processing use Render, Resend, and PayPal respectively.
+        configured, and payment processing use Cloudflare with Neon, Resend, and PayPal respectively.
       </p>
 
       <h2>Contact</h2>

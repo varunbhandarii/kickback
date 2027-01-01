@@ -473,7 +473,7 @@ export default function PayClient({
                 Total
               </h2>
               <span className="kpi-value" style={{ fontSize: 26 }}>
-                {totalValid ? money(selectedCents) : "—"}
+                {totalValid ? money(selectedCents) : "$0.00"}
               </span>
             </div>
             {paused ? (

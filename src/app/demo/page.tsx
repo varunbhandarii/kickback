@@ -11,14 +11,15 @@ import { DEMO_COOKIE } from "@/lib/demo/accounts";
 import { heldBuyer, publishedCredentials } from "@/lib/demo/buyers";
 import { demoPaymentsUnavailable, lastGoodRun, watchUnavailable } from "@/lib/demo/runs";
 import type { BuyerState } from "./actions";
-import { ExploreCard, PayCard, WatchCard } from "./demo-cards";
+import { ExploreCard, OwnAccountCard, PayCard, WatchCard } from "./demo-cards";
 export const dynamic = "force-dynamic";
 const REPO = "https://github.com/varunbhandarii/kickback";
 export default async function DemoPage() {
   const sandbox = getEnv().KICKBACK_ENV === "sandbox";
   const holder = (await cookies()).get(DEMO_COOKIE)?.value;
   const held = holder ? await heldBuyer("pay:" + holder) : undefined,
-    password = held && publishedCredentials().get(held.email);
+    logins = publishedCredentials(),
+    password = held && logins.get(held.email);
   const initial: BuyerState =
     held && password
       ? { buyer: { email: held.email, password, until: held.reservedUntil!.toISOString() } }
@@ -44,11 +45,15 @@ export default async function DemoPage() {
           </div>
           <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))" }}>
             <WatchCard unavailable={unavailable} lastRunId={unavailable ? await lastGoodRun() : undefined} />
-            <PayCard
-              initial={initial}
-              closed={payClosed}
-              venmoNote="Venmo is a US wallet. On a phone with the Venmo app it opens the app; on desktop it opens a web login. If Venmo doesn't work where you are, use PayPal."
-            />
+            {logins.size ? (
+              <PayCard
+                initial={initial}
+                closed={payClosed}
+                venmoNote="Venmo is a US wallet. On a phone with the Venmo app it opens the app; on desktop it opens a web login. If Venmo doesn't work where you are, use PayPal."
+              />
+            ) : (
+              <OwnAccountCard closed={payClosed} />
+            )}
             <ExploreCard />
           </div>
           <nav aria-label="More ways to look" className="flex flex-wrap gap-x-8 gap-y-3" style={{ fontSize: 15 }}>
@@ -68,7 +73,7 @@ export default async function DemoPage() {
           </nav>
           <p className="caption" style={{ fontSize: 14 }}>
             Kickback runs in PayPal sandbox. No real money moves. Demo customers are kept at 4 of 5 visits with
-            recorded sandbox purchases on earlier days, so your payment is the fifth.
+            recorded sandbox purchases on earlier days, so {logins.size ? "your payment" : "the payment you watch"} is the fifth.
           </p>
         </div>
       </main>

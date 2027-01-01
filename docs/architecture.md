@@ -30,7 +30,7 @@ The pure engine supports visit/spend milestones, integer cents, inclusive mercha
 
 ## Durable settlement
 
-The capture transaction inserts a reward with a unique visit and PayPal request UUID. `after()` attempts immediate settlement; cron recovers work every five minutes. A short `FOR UPDATE SKIP LOCKED` transaction claims `SCHEDULED → SENDING`; the API call runs outside the transaction. A stale ten-minute claim retries the same capture and UUID. Queueing, fetches, and retries honor a worker deadline.
+The capture transaction inserts a reward with a unique visit and PayPal request UUID. `after()` attempts immediate settlement; an hourly job recovers interrupted work. A short `FOR UPDATE SKIP LOCKED` transaction claims `SCHEDULED → SENDING`; the API call runs outside the transaction. A stale ten-minute claim retries the same capture and UUID. Queueing, fetches, and retries honor a worker deadline.
 
 Pending refunds become `SENT`; completed provider results become `CONFIRMED`. Verified events confirm independently. Refunds pending for over seven days become `HELD` for review. Provider errors cancel, defer, hold, or fail; transient errors retry the same operation. Retargeting to another capture after a definitive rejection creates a new persisted UUID. Uncertain requests never silently retarget.
 
@@ -50,13 +50,13 @@ The webhook listener accepts the platform registration and configured merchant r
 
 ## Retention and operations
 
-Raw payloads expire after 47 hours and are purged every five minutes; rows older than 48 hours trigger an alert. Outages can delay physical deletion. Minimal receipts and the pseudonymous ledger remain; data minimization does not establish a retention or marketing-use policy exemption.
+An hourly job deletes raw payloads before they are 48 hours old; older rows trigger an alert. Outages can delay physical deletion. Minimal receipts and the pseudonymous ledger remain; data minimization does not establish a retention or marketing-use policy exemption.
 
-Web and cron share hosted platform/database credentials through `kickback-shared`, preserving the master key. Pool limits are five/two. `/api/health` is DB-free; `?deep=1` checks Postgres. Structured logs record reward transitions and provider debug IDs without contact data. Checkout polls a one-hour signed reward token every two seconds for up to one minute; the worker continues after the tab closes.
+On Cloudflare each request opens its own database client and PayPal calls through `src/lib/request-scope.ts`, because one request may not use another's connections; an ordinary Node server shares them. Request and sign-in limits are counted in Postgres, so they hold across copies. The hourly timer calls the app's own jobs endpoint, which runs next to the database. `/api/health` is DB-free; `?deep=1` checks Postgres. Structured logs record reward transitions and provider debug IDs without contact data. Checkout polls a one-hour signed reward token every two seconds for up to one minute; the worker continues after the tab closes.
 
 ## Cockpit and analyst
 
-`/m/cockpit` loads AG Studio in a separate client-only chunk. Overview and checkout do not import Studio. Its six async tables expose tenant-scoped customer codes, visits, rewards, zero-filled daily summaries, monthly cohorts and Analyst usage; payer identities and raw webhook payloads are not sources. Query requests authenticate the owner, derive the business from the session/cookie, validate every field/operator and push filtering, sorting and bounded pages into PostgreSQL. Unknown filters fail explicitly.
+`/m/cockpit` loads AG Studio in a separate client-only chunk. Public copies are built with `NEXT_PUBLIC_COCKPIT=off`, which leaves the library out and shows a picture. Overview and checkout do not import Studio. Its six async tables expose tenant-scoped customer codes, visits, rewards, zero-filled daily summaries, monthly cohorts and Analyst usage; payer identities and raw webhook payloads are not sources. Query requests authenticate the owner, derive the business from the session/cookie, validate every field/operator and push filtering, sorting and bounded pages into PostgreSQL. Unknown filters fail explicitly.
 
 Layouts are size-capped, saved per business and resettable. Invalid state falls back safely. Reward Funnel and Customer Ledger use React/SVG and the same data engine and cross-filters. Synthetic/replay history is labeled; synthetic captures are never refundable.
 
@@ -74,6 +74,6 @@ Recognized captures issue a merchant-bound HMAC progress link under a derived ke
 
 Loyalty and Risk are separate saved pages. Risk includes a weekday-by-wallet pivot with totals, review grid, ledger and usage cards. Inline tool details persist with chat results. Browser observers record run/turn/tool counts only; tokens and costs come from server ai_calls, linked by validated trace IDs. Metadata expires after 90 days. Cohorts exclude FIXTURE history and label REPLAY; recent cohorts have incomplete follow-up and no causal interpretation.
 
-## Workflow reconciliation
+## Reconciliation
 
-The optional kickback-workflows service fans out one reconciliation task per eligible connected merchant. It shares existing import checkpoints, locks and leases with cron. Cron triggers a UTC-day idempotency key and remains the recovery fallback. Tasks have bounded deadlines/retries and pass merchant IDs rather than ledger payloads. Database migrations run only on the web service. A bearer-protected admin endpoint can trigger the same daily run. Weekly digest tasks use the deterministic/idempotent digest implementation.
+The hourly job starts a reconciliation for every connected business whose last one is older than `RECONCILE_INTERVAL_HOURS`. Runs share the import's checkpoints, locks and leases, have bounded deadlines, and continue where they stopped. A first import works in turns of 25 seconds while its owner watches the page, and the hourly job finishes what is left.

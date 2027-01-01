@@ -1,7 +1,7 @@
 export const merchantFaq = [
   [
     "How much does Kickback cost?",
-    "Free while Kickback runs in PayPal sandbox. No contract, no hardware, no customer app. Pricing for live merchants will be announced before launch.",
+    "Kickback is a demonstration project that runs in PayPal sandbox, so no real money moves and nothing is charged. It needs no hardware and no customer app.",
   ],
   [
     "How do rewards appear in reports?",

@@ -4,10 +4,12 @@ Kickback's hosted demo runs entirely in PayPal sandbox. No real money moves, and
 
 ## Pay as a customer
 
-1. Open the [demo page](https://kickback-web.onrender.com/demo) and choose **Get a demo buyer**. The page shows a sandbox buyer email and password and holds that buyer for you for 30 minutes.
-2. Open [Rosa's Cafe](https://kickback-web.onrender.com/pay/rosas) and pick any item from $3.00.
+1. Open the [demo page](https://kickback.bhandari-varun3.workers.dev/demo) and choose **Get a demo buyer**. The page shows a sandbox buyer email and password and holds that buyer for you for 30 minutes.
+2. Open [Rosa's Cafe](https://kickback.bhandari-varun3.workers.dev/pay/rosas) and pick any item from $3.00.
 3. Choose **PayPal** and sign in on `sandbox.paypal.com` with the buyer's details.
 4. The thank-you screen shows visit 5 of 5 and the $2 reward. The refund appears in the buyer's sandbox activity with the cafe's thank-you note.
+
+When the demo page has no shared logins to hand out, it asks for your own free [sandbox account](https://developer.paypal.com/dashboard/accounts) instead. Your card then starts at visit 1.
 
 Each demo buyer is kept at 4 of 5 visits with recorded sandbox replay purchases on earlier days, so your payment is the fifth. Those earlier visits are labeled "Demo replay" everywhere in the merchant app. After a reward, a buyer rests until a background job prepares it again; the demo page always hands out one that is ready.
 
@@ -23,7 +25,7 @@ No account is needed. The demo page's **Start a live run** button makes one real
 
 ## Explore the merchant app
 
-**Explore read-only** on the demo page signs you in as a shared visitor of three demo businesses: Rosa's Cafe, Bright Salon and Loaf Bakery. You can open every page, filter the Cockpit, run backtests and ask the Analyst a few questions. Anything that would change a business, send money or message anyone is turned off. The visitor session ends after a day or when you choose **Leave demo**.
+**Explore read-only** on the demo page signs you in as a shared visitor of three demo businesses: Rosa's Cafe, Bright Salon and Loaf Bakery. You can open every page and run backtests. The Cockpit is shown as a picture, because its library may not be offered publicly without a licence. Anything that would change a business, send money or message anyone is turned off. The visitor session ends after a day or when you choose **Leave demo**.
 
 ## Use your own sandbox business
 

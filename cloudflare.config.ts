@@ -32,6 +32,8 @@ export default defineConfig({
       APP_COMMIT: text("APP_COMMIT"),
       DEMO_MODE: text("DEMO_MODE", "false"),
       AI_ENABLED: text("AI_ENABLED", "false"),
+      // The hourly job deletes a disconnected business within 48 hours.
+      TENANT_PURGE_HOURS: text("TENANT_PURGE_HOURS", "47"),
       PAYPAL_CONNECTION_MODE: text("PAYPAL_CONNECTION_MODE", "partner"),
       PAYPAL_PARTNER_ID: text("PAYPAL_PARTNER_ID"),
       PAYPAL_BN_CODE: text("PAYPAL_BN_CODE"),

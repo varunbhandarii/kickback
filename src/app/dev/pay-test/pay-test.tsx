@@ -108,7 +108,7 @@ export default function PayTest({ merchant, clientId, bnCode }: { merchant: Merc
         cleanup.push(() => button.removeEventListener("click", start));
         container.appendChild(button);
       }
-      setStatus(eligible ? "Ready — sandbox payments only" : "No eligible wallet. Use a US sandbox buyer.");
+      setStatus(eligible ? "Ready. Sandbox payments only" : "No eligible wallet. Use a US sandbox buyer.");
     }
     initialize().catch((error) => { if (!cancelled) setStatus(error instanceof Error ? error.message : "SDK initialization failed"); });
     return () => { cancelled = true; cleanup.forEach((fn) => fn()); container?.replaceChildren(); };

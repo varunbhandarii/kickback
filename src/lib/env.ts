@@ -162,7 +162,6 @@ export function publicSandboxTools() {
   return sandboxToolsEnabled() && process.env.PUBLIC_SANDBOX_TOOLS === "true";
 }
 
-/** Demo shops that visitors use; they cannot be disconnected or purged by accident. */
 /** Demo shops that disconnect and purge refuse, unless an operator sets ALLOW_DEMO_TENANT_PURGE. */
 export function demoTenantProtected(slug: string) {
   return (

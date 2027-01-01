@@ -74,8 +74,7 @@ export default function Home() {
               </Link>
             </div>
             <p className="caption" style={{ fontSize: 14 }}>
-              Free while Kickback runs in PayPal sandbox. No contract, no hardware, no customer app. Pricing for
-              live merchants will be announced before launch.
+              A demonstration project that runs in PayPal sandbox, so no real money moves. No hardware, no customer app.
             </p>
           </div>
 

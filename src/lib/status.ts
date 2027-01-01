@@ -141,7 +141,7 @@ export async function serviceStatus(now = new Date()) {
   rows.push({
     key: "analyst",
     label: "Analyst",
-    health: !aiEnabled() || budgetUntil ? "warn" : turns.n >= env.AI_MAX_ANALYST_TURNS_GLOBAL_PER_DAY ? "warn" : "ok",
+    health: !aiEnabled() ? "info" : budgetUntil ? "warn" : turns.n >= env.AI_MAX_ANALYST_TURNS_GLOBAL_PER_DAY ? "warn" : "ok",
     value: !aiEnabled()
       ? "turned off"
       : budgetUntil
