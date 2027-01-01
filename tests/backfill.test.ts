@@ -22,7 +22,9 @@ import {
 } from "@/lib/history/classify";
 import { runBackfill, startBackfill } from "@/lib/history/worker";
 import { customerKey } from "@/lib/crypto/tenant";
-const at = new Date("2026-10-13T12:00:00Z");
+// Noon UTC yesterday. A fixed date would age out of the rewardable window.
+const DAY = 86400000,
+  at = new Date((Math.floor(Date.now() / DAY) - 1) * DAY + DAY / 2);
 function sale(
   id: string,
   daysAgo = 1,
