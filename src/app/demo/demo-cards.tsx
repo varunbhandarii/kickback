@@ -11,7 +11,6 @@ import {
   type BuyerState,
   type DemoState,
 } from "./actions";
-import { cockpitOn } from "@/lib/studio/switch";
 
 function Card({
   icon,
@@ -162,14 +161,14 @@ export function PayCard({ initial, closed, venmoNote }: { initial: BuyerState; c
   );
 }
 
-export function ExploreCard() {
+export function ExploreCard({ analyst }: { analyst: boolean }) {
   const [state, action] = useActionState<DemoState>(startDemoSession, {});
   return (
-    <Card icon="cockpit" title="Explore the merchant app" meta={cockpitOn ? "Read-only · Cockpit and Analyst included" : "Read-only · three sample shops"}>
+    <Card icon="cockpit" title="Explore the merchant app" meta={analyst ? "Read-only · three sample shops and the AI Analyst" : "Read-only · three sample shops"}>
       <p className="text-ink-2" style={{ fontSize: 15, lineHeight: 1.6 }}>
         Look around Rosa&apos;s Cafe, Bright Salon and Loaf Bakery as their owner sees them: rewards Guard held
         for review, regulars close to a reward and the rules of each program.
-        {cockpitOn && " Open the Cockpit and ask the Analyst a question."} Changes are turned off.
+        {analyst && " Ask the Analyst a question in plain words."} Changes are turned off.
       </p>
       <form action={action} className="flex flex-col gap-3">
         <SubmitButton className="btn btn-secondary" pendingLabel="Opening…">

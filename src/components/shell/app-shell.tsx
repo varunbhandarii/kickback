@@ -51,7 +51,9 @@ export function AppShell({
   const rail = cockpitOn && pathname.startsWith("/m/cockpit");
   const nav: NavItem[] = [
     { href: "/m", label: "Overview", icon: "overview", exact: true },
-    { href: "/m/cockpit", label: "Cockpit", icon: "cockpit", prefetch: false },
+    cockpitOn
+      ? { href: "/m/cockpit", label: "Cockpit", icon: "cockpit", prefetch: false }
+      : { href: "/m/analyst", label: "Analyst", icon: "chat" },
     { href: "/m/rewards", label: "Rewards", icon: "rewards", badge: reviewCount },
     { href: "/m/customers", label: "Customers", icon: "customers" },
     { href: "/m/program", label: "Program", icon: "program" },
@@ -161,8 +163,8 @@ function DemoBanner({ shop }: { shop?: string }) {
     <div className="demo-banner" role="note">
       <Icon name="lock" size={16} />
       <span className="min-w-0 flex-1">
-        You&apos;re exploring {shop ?? "a demo shop"} in a read-only demo. Changes are turned off;
-        {cockpitOn ? " the Analyst and backtests still work." : " backtests still work."}
+        You&apos;re exploring {shop ?? "a demo shop"} in a read-only demo. Changes are turned off; the
+        Analyst and backtests still work.
       </span>
       <form action={signOut}>
         <button type="submit" className="btn btn-sm btn-on-band">

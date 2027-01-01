@@ -114,7 +114,7 @@ The public demo runs on [Cloudflare Workers](https://developers.cloudflare.com/w
 
 1. Create a Postgres database, for example at Neon in `aws-us-east-1`. For another region, change `placement` in `cloudflare.config.ts` so that the app runs next to its database.
 2. Create a Hyperdrive link to it with **query caching off**. With caching on, pages can show data that is a minute old.
-3. Put the settings of the online copy in `.env.online`, which Git ignores: `APP_URL`, `DATABASE_URL`, `HYPERDRIVE_ID`, `CLOUDFLARE_ACCOUNT_ID`, new values for `KICKBACK_MASTER_KEY`, `BETTER_AUTH_SECRET`, `JOBS_BEARER` and `DEMO_VIEWER_PASSWORD`, the PayPal platform values, `KICKBACK_ENV=sandbox`, `DEMO_MODE=true` and `AI_ENABLED=false`.
+3. Put the settings of the online copy in `.env.online`, which Git ignores: `APP_URL`, `DATABASE_URL`, `HYPERDRIVE_ID`, `CLOUDFLARE_ACCOUNT_ID`, new values for `KICKBACK_MASTER_KEY`, `BETTER_AUTH_SECRET`, `JOBS_BEARER` and `DEMO_VIEWER_PASSWORD`, the PayPal platform values, `KICKBACK_ENV=sandbox`, `DEMO_MODE=true` and, for the AI features, `ANTHROPIC_API_KEY`. `cloudflare.config.ts` sets low daily limits for AI calls; `AI_ENABLED=false` switches them off.
 4. Run `npm run cloudflare:deploy`. It updates the database, builds the app without AG Studio, and uploads it with its secrets. Add `-- --dry-run` to build without uploading.
 5. Run `npm run webhook:register -- <address>`, put the returned ID in `.env.online` as `PAYPAL_WEBHOOK_ID`, and deploy again.
 6. Verify that `/api/health?deep=1` gives `ok: true` and `db: "ok"`.

@@ -55,8 +55,8 @@ export default function AiPage() {
 
       <h2 id="analyst">Analyst</h2>
       <p>
-        The Analyst answers questions in the Cockpit. Relevant program rules, pseudonymous customer codes, metrics
-        and chart instructions are sent to Anthropic to answer them. The Analyst cannot move money or change a
+        The Analyst answers an owner&apos;s questions. The question, relevant program rules, pseudonymous customer codes
+        and metrics are sent to Anthropic to answer them. The Analyst cannot move money or change a
         program.
       </p>
 

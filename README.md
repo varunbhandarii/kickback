@@ -17,7 +17,7 @@ Open the [demo page](https://kickback.bhandari-varun3.workers.dev/demo) and pick
 
 - **Watch a reward happen** (no sign-in, about 45 seconds). A demo customer at visit 4 of 5 pays Rosa's Cafe through a saved sandbox wallet. You see the visit counted, Guard clear the reward, and the $2 partial refund go back with the note PayPal stored.
 - **Pay as a customer** (about 3 minutes, phone or desktop). Get a demo buyer login on the demo page (or use your own sandbox account), open [Rosa's Cafe](https://kickback.bhandari-varun3.workers.dev/pay/rosas), pick any item from $3.00 and pay with PayPal. Your purchase is the buyer's fifth visit, so the thank-you screen shows the reward. See [demo accounts](docs/demo-accounts.md).
-- **Explore the merchant app** (read-only). Look around Rosa's Cafe, Bright Salon and Loaf Bakery as their owner sees them. Changes are turned off.
+- **Explore the merchant app** (read-only). Look around Rosa's Cafe, Bright Salon and Loaf Bakery as their owner sees them, and ask the AI Analyst about them. Changes are turned off.
 
 Five qualifying visits within 60 days earn $2 back; purchases within 120 minutes count as one visit. Read the [program terms](https://kickback.bhandari-varun3.workers.dev/pay/rosas/terms). The [printable sign](https://kickback.bhandari-varun3.workers.dev/pay/rosas/sign) and [QR image](https://kickback.bhandari-varun3.workers.dev/api/pay/rosas/qr.png) point to checkout. [Service status](https://kickback.bhandari-varun3.workers.dev/status) shows whether the demo is healthy. To try it with your own sandbox business, see [Bring your own sandbox business](docs/setup.md#bring-your-own-sandbox-business).
 
@@ -38,7 +38,7 @@ Email/password sign-in works independently of email delivery. Password reset, ve
 
 The merchant Cockpit combines reward and visit KPIs, charts, customer codes, a review grid, a Reward Funnel and a Customer Ledger. Layouts and recent conversations are saved per business. Risk adds held/failed rewards, a weekday-by-wallet pivot and Analyst usage. Tool results appear inline in chat. Loyalty includes descriptive repeat-visit cohorts and an explicit measurement limit. The lightweight Overview remains available on every screen.
 
-The Cockpit is built on [AG Studio](https://www.ag-grid.com/studio/), a commercial library. You can try it on your own computer, where it shows a watermark without a licence key. The public demo is built without the library and shows a picture instead. AI calls are switched off there as well, so it costs nothing to keep online.
+The Cockpit is built on [AG Studio](https://www.ag-grid.com/studio/), a commercial library. You can try it on your own computer, where it shows a watermark without a licence key. The public demo is built without the library: the Analyst has its own page there, and the Cockpit is shown as a picture. Daily limits keep the demo's AI use small.
 
 The Analyst reads the selected business's pseudonymous data and backtests proposed rules through scoped tools. It can arrange charts through AG Studio agents; it cannot approve rewards, refund purchases, message customers or activate programs. Anthropic keys stay on the server. Synthetic and replay history remain labeled. See [architecture](docs/architecture.md) and [AI behavior](docs/ai.md).
 

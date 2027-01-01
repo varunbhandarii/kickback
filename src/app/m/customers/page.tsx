@@ -27,7 +27,7 @@ import { ConfirmButton, SubmitButton } from "@/components/form-controls";
 import { customerCode, lastSeen, money, when } from "@/lib/format";
 import { customerStatus, visitSource, wallet } from "@/lib/copy";
 import { DemoLock } from "@/components/demo-lock";
-import { cockpitOn } from "@/lib/studio/switch";
+import { analystHref, cockpitOn } from "@/lib/studio/switch";
 const PAGE = 25;
 const filters = [
   { key: "", label: "All" },
@@ -493,15 +493,13 @@ export default async function CustomerPage({
                 </form>
               </DemoLock>
             )}
-            {cockpitOn && (
-              <p className="caption" style={{ fontSize: 13 }}>
-                Questions about this customer?{" "}
-                <Link href="/m/cockpit" prefetch={false}>
-                  Ask the analyst in Cockpit
-                </Link>{" "}
-                and mention {customerCode(selected.key)}.
-              </p>
-            )}
+            <p className="caption" style={{ fontSize: 13 }}>
+              Questions about this customer?{" "}
+              <Link href={cockpitOn ? analystHref : `${analystHref}?ask=${encodeURIComponent(`How is regular ${customerCode(selected.key)} doing?`)}`} prefetch={false}>
+                Ask the Analyst
+              </Link>
+              {cockpitOn && <> and mention {customerCode(selected.key)}</>}.
+            </p>
           </aside>
         )}
       </div>

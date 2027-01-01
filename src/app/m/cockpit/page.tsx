@@ -9,15 +9,15 @@ import { validateState } from "@/lib/studio/state";
 import { ruleInWords } from "@/lib/studio/context";
 import { cockpitOn } from "@/lib/studio/switch";
 import CockpitClient from "./cockpit-client";
-import { CockpitShowcase } from "./showcase";
 import { localDay } from "@/lib/engine/evaluate";
 import { measurementSentence } from "@/lib/studio/cohorts";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { State } from "@/components/ui";
 export const metadata = { title: "Cockpit" };
 export default async function CockpitPage() {
   const { merchant } = await requireMerchant();
-  if (!cockpitOn) return <CockpitShowcase />;
+  if (!cockpitOn) redirect("/m/analyst");
   const loaded = await loadMerchant(merchant.slug, true);
   if (!loaded)
     return (

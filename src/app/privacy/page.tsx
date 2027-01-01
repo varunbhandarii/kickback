@@ -101,10 +101,11 @@ export default function Privacy() {
         Sentry. The operator controls Sentry retention.
       </p>
       <p>
-        The Cockpit shows business-specific customer codes, not customer contacts. If the business uses the
-        Analyst, relevant program rules, pseudonymous codes, metrics and chart instructions are sent to Anthropic
-        to answer questions. The Analyst cannot move money or change a program. Conversations are kept for up to
-        30 idle days, with at most 20 per business; provider tool-turn data expires after 24 hours. Scheduled
+        The Cockpit and the Analyst show business-specific customer codes, not customer contacts. If the business
+        uses the Analyst, its questions, relevant program rules, pseudonymous codes and metrics are sent to
+        Anthropic to answer them. The Analyst cannot move money or change a program. Questions on the Analyst page
+        are not stored. Conversations in the Cockpit are kept for up to 30 idle days, with at most 20 per
+        business; provider tool-turn data expires after 24 hours. Scheduled
         cleanup can be delayed by outages. Disconnecting schedules this business data for deletion too.
       </p>
 

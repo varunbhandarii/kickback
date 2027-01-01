@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { digests } from "@/db/schema";
 import type { DigestBody } from "@/lib/digests";
 import { money } from "@/lib/format";
-import { cockpitOn } from "@/lib/studio/switch";
+import { analystHref, cockpitOn } from "@/lib/studio/switch";
 export default async function DigestCard({
   merchantId,
 }: {
@@ -58,11 +58,9 @@ export default async function DigestCard({
         </p>
       )}
       {body.includesDemoHistory && <p className="caption">Includes demo replay history.</p>}
-      {cockpitOn && (
-        <Link href="/m/cockpit" prefetch={false} style={{ fontSize: 14, fontWeight: 600 }}>
-          Open Cockpit
-        </Link>
-      )}
+      <Link href={analystHref} prefetch={false} style={{ fontSize: 14, fontWeight: 600 }}>
+        {cockpitOn ? "Open Cockpit" : "Ask the Analyst"}
+      </Link>
     </section>
   );
 }

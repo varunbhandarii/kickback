@@ -31,7 +31,14 @@ export default defineConfig({
       APP_URL: text("APP_URL", "http://localhost:3000"),
       APP_COMMIT: text("APP_COMMIT"),
       DEMO_MODE: text("DEMO_MODE", "false"),
-      AI_ENABLED: text("AI_ENABLED", "false"),
+      AI_ENABLED: text("AI_ENABLED", "true"),
+      ANTHROPIC_MODEL: text("ANTHROPIC_MODEL", "claude-opus-5-5"),
+      // Calls to Claude per UTC day. A question to the Analyst takes two or three.
+      AI_MAX_VIEWER_TURNS_PER_IP_PER_DAY: text("AI_MAX_VIEWER_TURNS_PER_IP_PER_DAY", "15"),
+      AI_MAX_VIEWER_TURNS_PER_DAY: text("AI_MAX_VIEWER_TURNS_PER_DAY", "45"),
+      AI_MAX_ANALYST_TURNS_GLOBAL_PER_DAY: text("AI_MAX_ANALYST_TURNS_GLOBAL_PER_DAY", "60"),
+      AI_MAX_CALLS_GLOBAL_PER_DAY: text("AI_MAX_CALLS_GLOBAL_PER_DAY", "15"),
+      AI_MAX_CALLS_PER_MERCHANT_PER_DAY: text("AI_MAX_CALLS_PER_MERCHANT_PER_DAY", "10"),
       // The hourly job deletes a disconnected business within 48 hours.
       TENANT_PURGE_HOURS: text("TENANT_PURGE_HOURS", "47"),
       PAYPAL_CONNECTION_MODE: text("PAYPAL_CONNECTION_MODE", "partner"),

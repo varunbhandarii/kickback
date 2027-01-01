@@ -6,6 +6,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Icon } from "@/components/icons";
+import { aiEnabled } from "@/lib/ai/client";
 import { getEnv } from "@/lib/env";
 import { DEMO_COOKIE } from "@/lib/demo/accounts";
 import { heldBuyer, publishedCredentials } from "@/lib/demo/buyers";
@@ -54,7 +55,7 @@ export default async function DemoPage() {
             ) : (
               <OwnAccountCard closed={payClosed} />
             )}
-            <ExploreCard />
+            <ExploreCard analyst={aiEnabled()} />
           </div>
           <nav aria-label="More ways to look" className="flex flex-wrap gap-x-8 gap-y-3" style={{ fontSize: 15 }}>
             <a href={`${REPO}/blob/main/docs/setup.md#bring-your-own-sandbox-business`} className="flex items-center gap-1.5">

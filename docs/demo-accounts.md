@@ -25,7 +25,7 @@ No account is needed. The demo page's **Start a live run** button makes one real
 
 ## Explore the merchant app
 
-**Explore read-only** on the demo page signs you in as a shared visitor of three demo businesses: Rosa's Cafe, Bright Salon and Loaf Bakery. You can open every page and run backtests. The Cockpit is shown as a picture, because its library may not be offered publicly without a licence. Anything that would change a business, send money or message anyone is turned off. The visitor session ends after a day or when you choose **Leave demo**.
+**Explore read-only** on the demo page signs you in as a shared visitor of three demo businesses: Rosa's Cafe, Bright Salon and Loaf Bakery. You can open every page, run backtests and ask the Analyst a few questions. The Cockpit is shown as a picture, because its library may not be offered publicly without a licence. Anything that would change a business, send money or message anyone is turned off. The visitor session ends after a day or when you choose **Leave demo**.
 
 ## Use your own sandbox business
 

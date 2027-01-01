@@ -50,6 +50,10 @@ Claude streams through a server endpoint with session/owner checks, a separate d
 
 The Analyst can delegate chart layout to Studio agents. It cannot approve or decline rewards, execute refunds, contact customers, resolve disputes or activate rules. New design proposals require confirmation and use the existing design quota. When AI is disabled or unavailable, the charts, presets, deterministic Guard and ordinary merchant controls remain available.
 
+### Analyst page
+
+`/m/analyst` offers the same answers without AG Studio, and is what the public demo shows. The server runs the whole conversation in `src/lib/ai/analyst-chat.ts`: Claude may call seven read-only look-ups (regulars, daily activity, program metrics, risk flags, one regular, a backtest, return rates), each limited to the signed-in business, and then answers in at most five calls. The page streams the answer. Questions and answers are not stored; the page sends the last three along, so follow-up questions work. Every call counts towards the same daily limits.
+
 ## Copy, inline results and honest measurement
 
 Newly activated thank-you notes and welcome-back copy require the literal phrase “loyalty reward”; approved existing versions are retained until the owner reviews and activates a replacement. Validation also checks business name, milestone, allowed numbers, length and prohibited promotional wording.
