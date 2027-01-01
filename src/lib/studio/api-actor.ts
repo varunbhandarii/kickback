@@ -29,10 +29,10 @@ export async function apiActor(req: Request, options: ActorOptions = {}) {
   if (!session) throw new ApiError(401, "Sign in required");
   if (
     options.perMinute &&
-    !allowRequest(
+    !(await allowRequest(
       `api:${options.perMinute[0]}:${session.session.id}`,
       options.perMinute[1],
-    )
+    ))
   )
     throw new ApiError(429, "Too many requests. Try again in a minute.");
   const selected = (await cookies()).get("kickback.merchant")?.value,

@@ -15,11 +15,11 @@ export async function readProgress(
   now = new Date(),
 ) {
   if (
-    !allowRequest(`progress:${ip}`, 60) ||
-    !allowRequest(
+    !(await allowRequest(`progress:${ip}`, 60)) ||
+    !(await allowRequest(
       `progress-token:${createHash("sha256").update(token.slice(0, 513)).digest("hex")}`,
       30,
-    )
+    ))
   )
     return { error: "Please try again shortly." };
   const p = verifyProgressToken(token, +now, getEnv().PROGRESS_LINK_TTL_DAYS);

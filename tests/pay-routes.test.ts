@@ -13,7 +13,6 @@ import { POST as capture } from "@/app/api/pay/capture-order/route";
 import { GET as status } from "@/app/api/pay/reward/[id]/route";
 import { signRewardToken, verifyRewardToken } from "@/lib/crypto/reward-token";
 import { signOrderToken } from "@/lib/crypto/order-token";
-import { resetRateLimits } from "@/lib/rate-limit";
 import { PayPalApiError } from "@/lib/paypal/client";
 import { setupDb, teardownDb, resetDb, fixture, milestone } from "./helpers/db";
 import { createPayment } from "@/lib/payments/create";
@@ -31,7 +30,6 @@ beforeAll(setupDb, 30000);
 afterAll(teardownDb);
 beforeEach(async () => {
   await resetDb();
-  resetRateLimits();
   request.mockReset();
 });
 const post = (body: unknown) =>

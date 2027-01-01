@@ -1,34 +1,18 @@
-import { createHmac } from "node:crypto";
-const buckets = new Map<string, { attempts: number; until: number }>();
-const emailBucketKey = (email: string, secret: string) =>
-  createHmac("sha256", secret).update(email.trim().toLowerCase()).digest("hex");
+import type { Db } from "@/db";
+import { clearUse, countUse } from "./limits";
+const emailKey = (email: string) =>
+  `sign-in-email:${email.trim().toLowerCase()}`;
 export const MAX_SESSION_AGE_MS = 30 * 86400000;
 export function sessionTooOld(createdAt: Date, now = Date.now()) {
   return now - createdAt.getTime() >= MAX_SESSION_AGE_MS;
 }
-export function emailAttemptAllowed(
+/** Five sign-in attempts per email address in 15 minutes, whatever the network. */
+export async function emailAttemptAllowed(
   email: string,
-  secret: string,
-  now = Date.now(),
+  options: { now?: number; db?: Db } = {},
 ) {
-  const key = emailBucketKey(email, secret);
-  if (buckets.size >= 10000)
-    for (const [id, bucket] of buckets)
-      if (bucket.until <= now) buckets.delete(id);
-  const previous = buckets.get(key);
-  if (previous && previous.until > now) {
-    if (previous.attempts >= 5) return false;
-    previous.attempts++;
-    return true;
-  }
-  if (buckets.size >= 10000) return false;
-  buckets.set(key, { attempts: 1, until: now + 15 * 60000 });
-  return true;
+  return (await countUse(emailKey(email), 5, 15 * 60000, options)).allowed;
 }
-export function clearEmailAttempts(email: string, secret: string) {
-  buckets.delete(emailBucketKey(email, secret));
-}
-export function resetEmailBucketsForTests() {
-  if (process.env.NODE_ENV !== "test") throw new Error("Test-only reset");
-  buckets.clear();
+export function clearEmailAttempts(email: string, db?: Db) {
+  return clearUse(emailKey(email), db);
 }

@@ -21,51 +21,64 @@
     "dev": "next dev --webpack",
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:backup": "node scripts/backup.mjs"
+    "db:backup": "node scripts/backup.mjs",
+    "cloudflare:dev": "vite dev --port 3000",
+    "cloudflare:build": "vite build",
+    "cloudflare:preview": "vite preview --port 3000",
+    "cloudflare:deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",
-    "@better-auth/drizzle-adapter": "1.7.7",
+    "@better-auth/drizzle-adapter": "1.7.32",
     "@paypal/paypal-server-sdk": "2.5.0",
-    "@renderinc/sdk": "1.2.0",
     "ag-studio": "3.0.0",
     "ag-studio-react": "3.0.0",
-    "better-auth": "1.7.7",
-    "dotenv": "18.0.7",
-    "drizzle-kit": "0.31.11",
+    "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
-    "next": "16.4.5",
+    "next": "16.5.3",
     "postgres": "3.4.9",
     "qrcode": "1.5.4",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "tsx": "4.23.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
     "uuid": "14.0.3",
-    "zod": "4.6.6"
+    "vinext": "1.4.9",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
     "@electric-sql/pglite": "0.5.9",
-    "@tailwindcss/postcss": "4.3.3",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.2",
     "@types/qrcode": "1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vinext/cloudflare": "1.5.1",
     "@vitejs/plugin-react": "6.1.2",
-    "ajv": "8.20.0",
-    "ajv-formats": "3.0.1",
-    "axe-core": "4.14.0",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "axe-core": "4.14.1",
+    "cf": "1.4.0",
+    "dotenv": "18.0.10",
+    "drizzle-kit": "0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.5",
+    "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "jsdom": "29.1.1",
-    "tailwindcss": "^4",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.18",
     "typescript": "^5",
-    "vite-tsconfig-paths": "6.1.1",
-    "vitest": "5.0.3",
-    "yaml": "2.9.1"
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=22.12 <25"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "ws": "8.23.4",
+    "fflate": "0.7.5",
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  }
 }

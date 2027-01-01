@@ -8,6 +8,7 @@ import {
   customers,
   disputes,
   historyEvents,
+  limits,
   merchants,
   offsets,
   orders,
@@ -167,6 +168,7 @@ export async function purgeTenants(now = new Date()) {
   return purged;
 }
 export async function purgeOperationalMetadata(now = new Date()) {
+  await getDb().delete(limits).where(lt(limits.resetsAt, now));
   await getDb()
     .delete(aiTurnCache)
     .where(lt(aiTurnCache.createdAt, new Date(+now - 86400000)));

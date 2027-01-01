@@ -5,12 +5,12 @@ import { redirect } from "next/navigation";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { merchants, merchantUsers } from "@/db/schema";
-import { auth } from "./auth";
+import { getAuth } from "./auth";
 import { enforceSessionAge } from "./session-policy";
 /** OWNER can change everything; VIEWER is the read-only demo membership. */
 export type Role = "OWNER" | "VIEWER";
 export const getSession = cache(async () => {
-  const result = await auth.api.getSession({ headers: await headers() });
+  const result = await getAuth().api.getSession({ headers: await headers() });
   return enforceSessionAge(result);
 });
 export const requireUser = cache(async () => {

@@ -8,7 +8,7 @@ const current = vi.hoisted(() => ({
   session: null as null | { user: { id: string; email: string }; session: { id: string; createdAt: Date } },
 }));
 vi.mock("@/lib/auth", () => ({
-  auth: {
+  getAuth: () => ({
     api: new Proxy(
       {},
       {
@@ -20,7 +20,7 @@ vi.mock("@/lib/auth", () => ({
               },
       },
     ),
-  },
+  }),
 }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined, set: () => undefined, delete: () => undefined, has: () => false }),

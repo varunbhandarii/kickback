@@ -683,3 +683,13 @@ export const soakRuns = pgTable(
   },
   (t) => [index("soak_runs_started_idx").on(t.startedAt)],
 );
+/** Counters for request and sign-in limits, shared by every running copy. Keys are one-way codes. */
+export const limits = pgTable(
+  "limits",
+  {
+    key: text("key").primaryKey(),
+    used: integer("used").notNull(),
+    resetsAt: at("resets_at").notNull(),
+  },
+  (t) => [index("limits_expiry_idx").on(t.resetsAt)],
+);

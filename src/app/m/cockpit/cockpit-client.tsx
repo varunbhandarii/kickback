@@ -18,7 +18,8 @@ import { Popover } from "@/components/shell/popover";
 import { useThemeChoice } from "@/components/shell/theme-switch";
 import { useReadOnly } from "@/components/demo-lock";
 import { aiOff, type AiOff } from "@/lib/copy";
-const StudioHost = dynamic(() => import("./studio-host"), {
+// Written out here so that a build without the Cockpit leaves the library out.
+const StudioHost = dynamic(() => (process.env.NEXT_PUBLIC_COCKPIT === "off" ? Promise.reject(new Error("Cockpit is off")) : import("./studio-host")), {
   ssr: false,
   loading: () => (
     <p role="status" className="status-line" style={{ padding: 24 }}>

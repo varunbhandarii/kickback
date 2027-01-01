@@ -1,12 +1,12 @@
 import { getEnv } from "@/lib/env";
 import { sanitizeCspReport } from "@/lib/csp-report";
-import { allowRequest } from "@/lib/rate-limit";
+import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { readJson } from "@/lib/studio/api-actor";
 export async function POST(req: Request) {
   const sink = getEnv().SENTRY_CSP_REPORT_URL;
   if (!sink) return new Response(null, { status: 204 });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
-  if (!allowRequest(`csp:${ip}`, 30))
+  const ip = clientIp(req);
+  if (!(await allowRequest(`csp:${ip}`, 30)))
     return new Response(null, { status: 429 });
   try {
     const body = sanitizeCspReport(await readJson(req, 16384));

@@ -6,14 +6,14 @@ import { setupDb, resetDb, teardownDb, fixture } from "./helpers/db";
 import { requireFormMerchant } from "@/lib/merchant-form";
 const { context } = vi.hoisted(() => ({ context: { user: "", selected: "" } }));
 vi.mock("@/lib/auth", () => ({
-  auth: {
+  getAuth: () => ({
     api: {
       getSession: async () => ({
         user: { id: context.user },
         session: { id: "test-session", createdAt: new Date() },
       }),
     },
-  },
+  }),
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(),

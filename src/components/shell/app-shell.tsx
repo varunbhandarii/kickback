@@ -10,6 +10,7 @@ import { Popover } from "./popover";
 import { ThemeSwitch } from "./theme-switch";
 import { Toaster } from "../toast";
 import { ReadOnlyProvider } from "../demo-lock";
+import { cockpitOn } from "@/lib/studio/switch";
 
 type Business = { id: string; name: string };
 type NavItem = {
@@ -47,7 +48,7 @@ export function AppShell({
         <Toaster />
       </>
     );
-  const rail = pathname.startsWith("/m/cockpit");
+  const rail = cockpitOn && pathname.startsWith("/m/cockpit");
   const nav: NavItem[] = [
     { href: "/m", label: "Overview", icon: "overview", exact: true },
     { href: "/m/cockpit", label: "Cockpit", icon: "cockpit", prefetch: false },
@@ -71,7 +72,7 @@ export function AppShell({
       </a>
       <aside className="sidebar" aria-label="App">
         <div className="sidebar-brand">
-          <BrandLink href="/m" size={20} withIcon />
+          <BrandLink href="/m" size={17} withIcon />
           {sandbox && <span className="chip chip-demo chip-sm">Sandbox</span>}
         </div>
         <Link href="/m" className="rail-logo" aria-label="Kickback overview" title="Kickback">
@@ -160,8 +161,8 @@ function DemoBanner({ shop }: { shop?: string }) {
     <div className="demo-banner" role="note">
       <Icon name="lock" size={16} />
       <span className="min-w-0 flex-1">
-        You&apos;re exploring {shop ?? "a demo shop"} in a read-only demo. Changes are turned off; the
-        Analyst and backtests still work.
+        You&apos;re exploring {shop ?? "a demo shop"} in a read-only demo. Changes are turned off;
+        {cockpitOn ? " the Analyst and backtests still work." : " backtests still work."}
       </span>
       <form action={signOut}>
         <button type="submit" className="btn btn-sm btn-on-band">

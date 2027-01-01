@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signOrderToken } from "@/lib/crypto/order-token";
 import { POST as capture } from "@/app/api/pay/capture-order/route";
 import { POST as create } from "@/app/api/pay/create-order/route";
+import { setupDb, teardownDb } from "./helpers/db";
 const { requestPayPal, createPayPal } = vi.hoisted(() => ({ requestPayPal: vi.fn(), createPayPal: vi.fn() }));
 vi.mock("@/lib/paypal/merchants", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/paypal/merchants")>();
@@ -15,6 +16,8 @@ const requestId = "a0772068-0000-4000-8000-123456789012";
 const orderId = "ORDER123456789";
 const origin = "https://app.test";
 const post = (body: unknown, requestOrigin = origin) => new Request(`${origin}/api/pay/capture-order`, { method: "POST", headers: { Origin: requestOrigin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+beforeAll(setupDb);
+afterAll(teardownDb);
 beforeEach(() => {
   for (const [key, value] of Object.entries({ APP_URL: origin, KICKBACK_ENV: "sandbox", DATABASE_URL: "postgres://test:test@localhost/test", PAYPAL_CLIENT_ID: "client", PAYPAL_CLIENT_SECRET: "secret", KICKBACK_MASTER_KEY: Buffer.alloc(32, 1).toString("base64"), JOBS_BEARER: "a".repeat(32), DEMO_MODE: "true", PUBLIC_SANDBOX_TOOLS: "true", KICKBACK_ALLOW_UNVERIFIED_WEBHOOKS: "false" })) vi.stubEnv(key, value);
   requestPayPal.mockResolvedValue({ id: orderId, status: "COMPLETED", payment_source: { paypal: { account_id: "BUYER123" } }, purchase_units: [{ payments: { captures: [{ id: "CAPTURE123", status: "COMPLETED", amount: { value: "10.00", currency_code: "USD" } }] } }] });

@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 /** Machine-readable twin of /status for uptime monitors and the daily check. */
 export async function GET(request: Request) {
-  if (!allowRequest(`status:${clientIp(request)}`, 60)) return limited();
+  if (!(await allowRequest(`status:${clientIp(request)}`, 60))) return limited();
   try {
     const status = await cachedStatus();
     return Response.json(

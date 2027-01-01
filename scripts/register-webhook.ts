@@ -3,7 +3,7 @@ import { createPayPalClient,paypalFetch } from "../src/lib/paypal/client";
 import { getEnv } from "../src/lib/env";
 import { webhookEventTypes } from "../src/lib/paypal/events";
 const origin = process.argv[2] ?? process.env.APP_URL;
-if (!origin || new URL(origin).protocol !== "https:") throw new Error("Usage: npm run webhook:register -- https://your-app.onrender.com");
+if (!origin || new URL(origin).protocol !== "https:") throw new Error("Usage: npm run webhook:register -- https://kickback.example.com");
 const url = new URL("/api/paypal/webhook", origin).href;
 const ownedFlag = process.argv.indexOf("--merchant-owned"), owned = ownedFlag === -1 ? undefined : process.argv[ownedFlag+1];
 if (ownedFlag !== -1 && !/^(rosas|salon|bakery)$/.test(owned ?? "")) throw new Error("--merchant-owned requires rosas, salon, or bakery");

@@ -1,11 +1,11 @@
-import { vi, describe, it, expect, beforeEach } from "vitest";
+import { afterAll, beforeAll, vi, describe, it, expect, beforeEach } from "vitest";
 const mocks = vi.hoisted(() => ({
   signIn: vi.fn(),
   session: vi.fn(),
   member: vi.fn(),
   ip: "203.0.113.7",
 }));
-vi.mock("@/lib/auth", () => ({ auth: { api: { signInEmail: mocks.signIn, getSession: mocks.session } } }));
+vi.mock("@/lib/auth", () => ({ getAuth: () => ({ api: { signInEmail: mocks.signIn, getSession: mocks.session } }) }));
 vi.mock("@/lib/dal", () => ({ getSession: mocks.session, memberMerchant: mocks.member }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": mocks.ip, origin: "https://app.test" }),
@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
 }));
 import { signIn } from "@/app/(account)/actions";
 import { apiActor } from "@/lib/studio/api-actor";
-import { resetRateLimits } from "@/lib/rate-limit";
+import { resetDb, setupDb, teardownDb } from "./helpers/db";
 import { DEMO_SIGN_IN_HEADER, demoSignInToken, viewerKey } from "@/lib/demo/accounts";
 const env = {
   APP_URL: "https://app.test",
@@ -30,9 +30,11 @@ const env = {
   JOBS_BEARER: "x".repeat(32),
   DATABASE_URL: "postgres://test:test@localhost/test",
 };
+beforeAll(setupDb);
+afterAll(teardownDb);
 describe("sign-in limits per network", () => {
-  beforeEach(() => {
-    resetRateLimits();
+  beforeEach(async () => {
+    await resetDb();
     for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
     mocks.signIn.mockRejectedValue(new Error("bad password"));
   });
@@ -53,8 +55,8 @@ describe("sign-in limits per network", () => {
 });
 describe("API access for read-only visitors", () => {
   const merchant = { id: "8d4f2c1e-0000-4000-8000-000000000001", slug: "rosas", purgeAfter: null, status: "ACTIVE" };
-  beforeEach(() => {
-    resetRateLimits();
+  beforeEach(async () => {
+    await resetDb();
     for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
     mocks.session.mockResolvedValue({ user: { id: "viewer" }, session: { id: "s1" } });
     mocks.member.mockImplementation(async (_u: string, _id: string, roles: string[]) =>

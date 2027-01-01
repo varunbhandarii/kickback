@@ -109,6 +109,8 @@ export async function startBackfill(
     return run;
   });
 }
+/** Work after a reply may be stopped after 30 seconds, so an import goes in shorter turns. */
+export const IMPORT_TURN_MS = 25000;
 export async function runBackfill(
   runId: string,
   deadline = Date.now() + 45000,
@@ -460,7 +462,7 @@ export async function runBackfill(
           unrecognized: stats.unrecognizedPayments,
         });
       });
-      // The cron's sweep and the nightly workflow both finish here.
+      // Every finished reconciliation passes here.
       if (run.kind === "RECONCILE")
         await beat("reconcile", getEnv().BETTERSTACK_RECONCILE_HEARTBEAT_URL).catch(() => undefined);
       return { claimed: true, done: true };
@@ -544,8 +546,8 @@ export async function sweepHistory(deadline: number) {
   }
   return done;
 }
-// Workflow and cron share the same checkpoint, tenant lock and lease. A worker
-// never steals an active import from the fallback sweep.
+// Shares the checkpoint, tenant lock and lease with the sweep, so a manual run
+// never steals an import that is being worked on.
 export async function reconcileMerchant(
   merchantId: string,
   deadline = Date.now() + 840000,

@@ -14,7 +14,6 @@ import {
   verifyProgressToken,
 } from "@/lib/crypto/progress-token";
 import { readProgress } from "@/lib/payments/progress";
-import { resetRateLimits } from "@/lib/rate-limit";
 import { customerKey } from "@/lib/crypto/tenant";
 import { getDb } from "@/db";
 import { merchants, rewards } from "@/db/schema";
@@ -26,7 +25,6 @@ import { securityHeaders } from "@/lib/security-headers";
 beforeAll(setupDb);
 beforeEach(async () => {
   await resetDb();
-  resetRateLimits();
 });
 afterAll(teardownDb);
 const time = Date.parse("2026-10-15T12:00:00Z"),

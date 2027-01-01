@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getEnv } from "../env";
 import { authAssertion } from "./auth";
+import { perRequest } from "../request-scope";
 import { noteThrottle, paceRequest, type Priority } from "./pacing";
 export { paceRequest } from "./pacing";
 
@@ -38,7 +39,8 @@ export function createPayPalClient(config: Config, deps: Dependencies = {}) {
   const pace = deps.pace ?? paceRequest;
   const base = config.environment === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
   let token: { access_token: string; expiresAt: number; scope?: string } | undefined;
-  let tokenPromise: Promise<NonNullable<typeof token>> | undefined;
+  // The token is shared; the call that fetches it belongs to one request.
+  const pending = perRequest(() => ({ token: undefined as Promise<NonNullable<typeof token>> | undefined }));
 
   async function send(path: string, init: RequestInit, priority: Priority = "normal", deadline?: number) {
     for (let attempt = 0; ; attempt++) {
@@ -73,7 +75,8 @@ export function createPayPalClient(config: Config, deps: Dependencies = {}) {
 
   async function accessToken(priority: Priority = "high", deadline?: number) {
     if (token && token.expiresAt > now()) return token;
-    tokenPromise ??= (async () => {
+    const call = pending();
+    call.token ??= (async () => {
       const body = await send("/v1/oauth2/token", {
         method: "POST", headers: { Authorization: `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" },
         body: "grant_type=client_credentials",
@@ -81,10 +84,10 @@ export function createPayPalClient(config: Config, deps: Dependencies = {}) {
       if (!body.access_token || !Number.isFinite(body.expires_in)) throw new Error("Invalid PayPal OAuth response");
       token = { access_token: body.access_token, expiresAt: now() + Math.max(0, body.expires_in - 60) * 1000, scope: body.scope };
       return token;
-    })().finally(() => { tokenPromise = undefined; });
-    if (!deadline) return tokenPromise;
+    })().finally(() => { call.token = undefined; });
+    if (!deadline) return call.token;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    try { return await Promise.race([tokenPromise,new Promise<never>((_,reject) => { timer = setTimeout(() => reject(new Error("PayPal request deadline reached")),Math.max(0,deadline-now())); })]); }
+    try { return await Promise.race([call.token,new Promise<never>((_,reject) => { timer = setTimeout(() => reject(new Error("PayPal request deadline reached")),Math.max(0,deadline-now())); })]); }
     finally { if (timer) clearTimeout(timer); }
   }
 

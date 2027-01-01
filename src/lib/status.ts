@@ -4,6 +4,7 @@ import { aiCalls, connections, rewards, soakRuns, webhookEvents } from "@/db/sch
 import { aiEnabled, budgetPausedUntil } from "./ai/client";
 import { getEnv } from "./env";
 import { lastBeat } from "./heartbeat";
+import { cockpitOn } from "./studio/switch";
 import { poolCounts } from "./demo/buyers";
 import { rewardsPaused } from "./rewards/executor";
 import { recentThrottles } from "./paypal/throttle-log";
@@ -23,6 +24,8 @@ function ago(at: Date | undefined | null, now: Date) {
   if (ms < 48 * HOUR) return `${Math.round(ms / HOUR)} h ago`;
   return `${Math.round(ms / (24 * HOUR))} days ago`;
 }
+/** The jobs run every hour; one missed run is fine, two are not. */
+const JOBS_LATE_MS = 2.25 * HOUR;
 const fresh = (at: Date | undefined | null, now: Date, limitMs: number): Health =>
   at && +now - +at < limitMs ? "ok" : "warn";
 const dollars = (cents: number) => "$" + (cents / 100).toFixed(2);
@@ -44,7 +47,7 @@ async function timed<T>(work: Promise<T>, ms: number) {
 export async function serviceStatus(now = new Date()) {
   const env = getEnv(),
     rows: StatusRow[] = [];
-  const commit = process.env.RENDER_GIT_COMMIT?.slice(0, 7);
+  const commit = process.env.APP_COMMIT?.slice(0, 7);
   rows.push({ key: "version", label: "Version", health: "info", value: commit ? `Build ${commit}` : "Local build" });
   rows.push({
     key: "environment",
@@ -70,8 +73,8 @@ export async function serviceStatus(now = new Date()) {
     value: ago(webhookAt, now),
   });
   const jobs = await lastBeat("jobs");
-  rows.push({ key: "jobs", label: "Background jobs", health: fresh(jobs, now, 15 * MIN), value: ago(jobs, now) });
-  // Reconciliation runs from the cron every few hours and from the nightly workflow when it starts.
+  rows.push({ key: "jobs", label: "Background jobs", health: fresh(jobs, now, JOBS_LATE_MS), value: ago(jobs, now) });
+  // Reconciliation runs from the background jobs every few hours.
   const [reconciled] = await getDb()
     .select({ at: sql<Date | null>`max(${connections.lastReconciledAt})` })
     .from(connections)
@@ -151,8 +154,8 @@ export async function serviceStatus(now = new Date()) {
   rows.push({
     key: "cockpit",
     label: "Cockpit",
-    health: licensed ? "ok" : "info",
-    value: licensed ? "licensed" : "no licence key (watermark shown)",
+    health: cockpitOn && licensed ? "ok" : "info",
+    value: !cockpitOn ? "shown as a picture here" : licensed ? "licensed" : "no licence key (watermark shown)",
   });
   const throttles = await recentThrottles(now);
   rows.push({

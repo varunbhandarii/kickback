@@ -2,7 +2,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import { emailConfigured } from "@/lib/email";
 import { allowRequestPer, headerIp } from "@/lib/rate-limit";
 export type AuthState = { error?: string; message?: string };
@@ -10,9 +10,10 @@ const MINUTE = 60000;
 /** Per-IP limits for the account forms (server actions bypass Better Auth's HTTP limiter). */
 async function ipAllowed(action: string, rules: [number, number][]) {
   const ip = headerIp(await headers());
-  return rules.every(([capacity, windowMs]) =>
-    allowRequestPer(`auth:${action}:${ip}`, capacity, windowMs),
-  );
+  for (const [max, windowMs] of rules)
+    if (!(await allowRequestPer(`auth:${action}:${ip}`, max, windowMs)))
+      return false;
+  return true;
 }
 const busy = {
   error: "Too many attempts from this network. Wait a few minutes and try again.",
@@ -31,7 +32,7 @@ export async function signIn(
   if (!input.success) return { error: "Invalid email or password." };
   if (!(await ipAllowed("sign-in", [[10, 10 * MINUTE]]))) return busy;
   try {
-    await auth.api.signInEmail({ body: input.data, headers: await headers() });
+    await getAuth().api.signInEmail({ body: input.data, headers: await headers() });
   } catch {
     return {
       error:
@@ -59,7 +60,7 @@ export async function signUp(
   if (!(await ipAllowed("sign-up", [[5, 10 * MINUTE], [30, 1440 * MINUTE]])))
     return busy;
   try {
-    await auth.api.signUpEmail({ body: input.data, headers: await headers() });
+    await getAuth().api.signUpEmail({ body: input.data, headers: await headers() });
   } catch {
     return {
       error: "Unable to create an account. Try signing in or try again later.",
@@ -68,7 +69,7 @@ export async function signUp(
   redirect("/m/onboarding/business");
 }
 export async function signOut() {
-  await auth.api.signOut({ headers: await headers() });
+  await getAuth().api.signOut({ headers: await headers() });
   redirect("/sign-in");
 }
 export async function requestReset(
@@ -81,7 +82,7 @@ export async function requestReset(
   const parsed = email.safeParse(form.get("email"));
   if (parsed.success)
     try {
-      await auth.api.requestPasswordReset({
+      await getAuth().api.requestPasswordReset({
         body: { email: parsed.data, redirectTo: "/reset-password" },
         headers: await headers(),
       });
@@ -103,7 +104,7 @@ export async function requestMagicLink(
   const parsed = email.safeParse(form.get("email"));
   if (parsed.success)
     try {
-      await auth.api.signInMagicLink({
+      await getAuth().api.signInMagicLink({
         body: { email: parsed.data, callbackURL: "/m" },
         headers: await headers(),
       });
@@ -119,10 +120,10 @@ export async function requestVerification(
   void _state;
   if (!emailConfigured())
     return { error: "Verification email is temporarily unavailable." };
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
   try {
-    await auth.api.sendVerificationEmail({
+    await getAuth().api.sendVerificationEmail({
       body: { email: session.user.email, callbackURL: "/verify-email" },
       headers: await headers(),
     });
@@ -144,7 +145,7 @@ export async function resetPassword(
       error: "Use a valid reset link and a password of at least 10 characters.",
     };
   try {
-    await auth.api.resetPassword({
+    await getAuth().api.resetPassword({
       body: { token: input.data.token, newPassword: input.data.password },
       headers: await headers(),
     });

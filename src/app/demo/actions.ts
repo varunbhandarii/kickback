@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { merchants } from "@/db/schema";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import { getSession } from "@/lib/dal";
 import { getEnv } from "@/lib/env";
 import { allowRequestPer, headerIp } from "@/lib/rate-limit";
@@ -33,12 +33,12 @@ export async function startDemoSession(): Promise<DemoState> {
   if (env.KICKBACK_ENV !== "sandbox" || !env.DEMO_VIEWER_PASSWORD)
     return { error: "The read-only demo isn't set up on this deployment." };
   const { ip } = await visitor();
-  if (!allowRequestPer(`demo-session:${ip}`, 10, 3600000))
+  if (!(await allowRequestPer(`demo-session:${ip}`, 10, 3600000)))
     return { error: "Too many demo sessions from this network. Try again in an hour." };
   const forwarded = new Headers(await headers());
   forwarded.set(DEMO_SIGN_IN_HEADER, demoSignInToken(env.BETTER_AUTH_SECRET!));
   try {
-    await auth.api.signInEmail({
+    await getAuth().api.signInEmail({
       body: { email: DEMO_VIEWER_EMAIL, password: env.DEMO_VIEWER_PASSWORD },
       headers: forwarded,
     });
@@ -62,7 +62,7 @@ export async function startDemoSession(): Promise<DemoState> {
 /** Starts one real sandbox payment for a staged demo customer and opens its live page. */
 export async function startWatch(): Promise<DemoState> {
   const { ip, key } = await visitor();
-  if (!allowRequestPer(`demo-run:${ip}`, 3, 600000))
+  if (!(await allowRequestPer(`demo-run:${ip}`, 3, 600000)))
     return { error: "You've started several runs. Give it a few minutes." };
   const started = await startDemoRun(key);
   if (!started.ok) return { error: started.error, lastRunId: started.lastRunId };
@@ -76,7 +76,7 @@ export type BuyerState = {
 /** Reserves a published sandbox buyer at visit 4 of 5 for this browser for 30 minutes. */
 export async function getDemoBuyer(): Promise<BuyerState> {
   const { ip } = await visitor();
-  if (!allowRequestPer(`demo-buyer:${ip}`, 6, 3600000))
+  if (!(await allowRequestPer(`demo-buyer:${ip}`, 6, 3600000)))
     return { error: "Too many demo buyers from this network. Try again later." };
   const closed = await demoPaymentsUnavailable();
   if (closed) return { error: closed };

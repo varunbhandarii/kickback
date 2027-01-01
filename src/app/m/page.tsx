@@ -47,6 +47,7 @@ import {
   type Tone,
 } from "@/lib/copy";
 import { DemoLock } from "@/components/demo-lock";
+import { cockpitOn } from "@/lib/studio/switch";
 export const metadata = { title: "Overview" };
 const steps = [
   ["business", "Business"],
@@ -420,9 +421,11 @@ export default async function Dashboard() {
             {fixtureCount.n} synthetic visits are included so backtests have
             history. They never earn refunds.
           </span>
-          <Link href="/m/cockpit" prefetch={false}>
-            Filter them out in Cockpit
-          </Link>
+          {cockpitOn && (
+            <Link href="/m/cockpit" prefetch={false}>
+              Filter them out in Cockpit
+            </Link>
+          )}
         </p>
       )}
 

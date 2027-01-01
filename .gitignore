@@ -18,3 +18,7 @@ Thumbs.db
 .idea/
 *.pem
 npm-debug.log*
+/dist/
+.vinext/
+.cloudflare/
+.eslintcache*

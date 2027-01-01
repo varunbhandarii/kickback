@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { merchants } from "@/db/schema";
 import { requireFormMerchant } from "@/lib/merchant-form";
-import { runBackfill, startBackfill } from "@/lib/history/worker";
+import { IMPORT_TURN_MS, runBackfill, startBackfill } from "@/lib/history/worker";
 export async function importHistory(
   _state: { error?: string; started?: boolean; runId?: string },
   form: FormData,
@@ -14,7 +14,7 @@ export async function importHistory(
   const { user, merchant } = await requireFormMerchant(form);
   try {
     const run = await startBackfill(merchant.id, user.id, "BACKFILL", true);
-    after(() => runBackfill(run.id).then(() => undefined));
+    after(() => runBackfill(run.id, Date.now() + IMPORT_TURN_MS).then(() => undefined));
     return { started: true, runId: run.id };
   } catch (error) {
     return {

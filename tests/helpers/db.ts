@@ -37,7 +37,7 @@ export async function setupDb() {
 }
 export async function resetDb() {
   await getDb().execute(
-    sql`truncate merchants, settings, webhook_events, raw_events, refund_receipts cascade`,
+    sql`truncate merchants, settings, webhook_events, raw_events, refund_receipts, limits cascade`,
   );
 }
 export async function teardownDb() {

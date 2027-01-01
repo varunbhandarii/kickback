@@ -10,12 +10,21 @@ import { sendOperationalNotices } from "./email";
 import { refreshNotices } from "./guard/notices";
 import { weeklySuggestions } from "./ai/weekly";
 import { weeklyDigests } from "./digests";
-import { triggerReconcile } from "./workflow-trigger";
 import { stageDemoBuyers } from "./demo/staging";
 import { runSoak, soakDue } from "./demo/soak";
 import { beat } from "./heartbeat";
+import { dropLease, takeLease } from "./lease";
 import { getEnv } from "./env";
+/** One run at a time: a second start while one is working does nothing. */
 export async function runJobs() {
+  if (!(await takeLease("jobs", 300000))) return { ok: true, busy: true };
+  try {
+    return await runAll();
+  } finally {
+    await dropLease("jobs");
+  }
+}
+async function runAll() {
   const started = Date.now(),
     deadline = started + 45000;
   const stale = await reapStale();
@@ -24,15 +33,6 @@ export async function runJobs() {
     Date.now() < deadline - 5000 ? await settleDue(25, deadline) : 0;
   const confirmed =
     Date.now() < deadline - 5000 ? await confirmSent(deadline) : 0;
-  if (Date.now() < deadline - 5000) {
-    try {
-      await triggerReconcile();
-    } catch {
-      console.warn(
-        JSON.stringify({ action: "workflow_trigger_failed", fallback: "cron" }),
-      );
-    }
-  }
   const history =
     Date.now() < deadline - 5000 ? await sweepHistory(deadline) : 0;
   const tenantsPurged = await purgeTenants();

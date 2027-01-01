@@ -1,3 +1,4 @@
+import { perRequest } from "../request-scope";
 export type Priority = "high" | "normal" | "low";
 /** After a 429 the sandbox blocks the IP for about five minutes; background work waits that out. */
 export const THROTTLE_PAUSE_MS: Record<Priority, number> = { high: 30000, normal: 30000, low: 300000 };
@@ -40,10 +41,9 @@ export class PayPalScheduler {
   }
   reset() { if (this.timer) clearTimeout(this.timer); this.timer = undefined; this.tokens = this.capacity; this.updated = this.now(); this.pausedUntil = { high: 0, normal: 0, low: 0 }; for (const lane of Object.values(this.queues)) for (const resolve of lane.splice(0)) resolve(); }
 }
-let scheduler: PayPalScheduler | undefined;
-const pacer = () => (scheduler ??= new PayPalScheduler(Math.max(1,Math.min(40,Number(process.env.PAYPAL_RATE_PER_MIN ?? 40)))));
+const pacer = perRequest(() => new PayPalScheduler(Math.max(1,Math.min(40,Number(process.env.PAYPAL_RATE_PER_MIN ?? 40)))));
 export function paceRequest(priority: Priority = "normal",deadline?: number) { return pacer().take(priority,deadline); }
-/** Called on a PayPal 429: pause this process's requests and count it for the status page. */
+/** Called on a PayPal 429: pause the waiting requests and count it for the status page. */
 export function noteThrottle() {
   pacer().throttle();
   console.warn(JSON.stringify({ action: "paypal_throttled" }));

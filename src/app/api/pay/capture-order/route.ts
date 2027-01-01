@@ -34,7 +34,7 @@ export async function POST(request: Request) {
         { error: "Order context mismatch" },
         { status: 400 },
       );
-    if (!allowRequest(`capture:${clientIp(request)}`, 30)) return limited();
+    if (!(await allowRequest(`capture:${clientIp(request)}`, 30))) return limited();
     if (context.slug) {
       const { rewardIds, ...result } = await capturePayment(context);
       if (getEnv().REWARD_SETTLE_IMMEDIATE && rewardIds.length)

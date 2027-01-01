@@ -11,9 +11,8 @@ import {
 import { setupDb, teardownDb } from "./helpers/db";
 import { getDb } from "@/db";
 import { getEnv } from "@/lib/env";
-import { resetEmailBucketsForTests } from "@/lib/auth-policy";
 import { enforceSessionAge } from "@/lib/session-policy";
-import { account, session as sessions, user } from "@/db/schema";
+import { account, limits, session as sessions, user } from "@/db/schema";
 import { eq } from "drizzle-orm";
 let auth: ReturnType<(typeof import("@/lib/auth"))["createMerchantAuth"]>;
 function request(
@@ -40,7 +39,9 @@ describe("merchant authentication", () => {
     auth = createMerchantAuth(getDb(), getEnv());
   });
   afterAll(teardownDb);
-  beforeEach(resetEmailBucketsForTests);
+  beforeEach(async () => {
+    await getDb().delete(limits);
+  });
   it("starts sandbox PayPal login with identity scopes and a protected callback state", async () => {
     const { createMerchantAuth } = await import("@/lib/auth");
     const paypal = createMerchantAuth(getDb(), {

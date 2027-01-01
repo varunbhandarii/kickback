@@ -1,8 +1,10 @@
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { backfillRuns } from "@/db/schema";
 import { getSession, ownedMerchant } from "@/lib/dal";
+import { IMPORT_TURN_MS, runBackfill } from "@/lib/history/worker";
 export async function GET(request: Request) {
   const session = await getSession();
   if (!session)
@@ -32,6 +34,10 @@ export async function GET(request: Request) {
     )
     .orderBy(desc(backfillRuns.windowTo))
     .limit(1);
+  // The page asks every few seconds; an import that paused gets its next turn.
+  // Only one turn can claim a run, so asking twice at once is harmless.
+  if (run?.status === "QUEUED")
+    after(() => runBackfill(run.id, Date.now() + IMPORT_TURN_MS).then(() => undefined));
   return Response.json(
     { run: run ?? null, stats: merchant.stats },
     { headers: { "Cache-Control": "no-store" } },

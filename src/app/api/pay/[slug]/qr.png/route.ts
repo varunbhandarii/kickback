@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
-  if (!allowRequest(`qr:${clientIp(_request)}`, 30)) return limited();
+  if (!(await allowRequest(`qr:${clientIp(_request)}`, 30))) return limited();
   if (!(await loadMerchant(slug)))
     return new Response("Not found", { status: 404 });
   const png = await QRCode.toBuffer(

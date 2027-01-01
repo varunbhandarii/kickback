@@ -14,13 +14,14 @@ import {
   isDemoEmail,
 } from "./demo/accounts";
 import { magicLink } from "better-auth/plugins";
-import { getDb } from "@/db";
+import { getDb, type Db } from "@/db";
 import * as schema from "@/db/schema";
 import { getEnv } from "./env";
 import { clearEmailAttempts, emailAttemptAllowed } from "./auth-policy";
+import { countUse } from "./limits";
 import { emailConfigured, sendMerchantEmail } from "./email";
 import { normalizePayPalProfile } from "./paypal/identity-profile";
-export function createMerchantAuth(database = getDb(), env = getEnv()) {
+export function createMerchantAuth(database: Db = getDb(), env = getEnv()) {
   if (!env.BETTER_AUTH_SECRET)
     throw new Error("Set BETTER_AUTH_SECRET using npm run env:init");
   return betterAuth({
@@ -65,6 +66,20 @@ export function createMerchantAuth(database = getDb(), env = getEnv()) {
       enabled: true,
       window: 60,
       max: 60,
+      customStorage: {
+        consume: async (key, rule) => {
+          const { allowed, retryAfterMs } = await countUse(
+            `auth-api:${key}`,
+            rule.max,
+            rule.window * 1000,
+            { db: database },
+          );
+          return {
+            allowed,
+            retryAfter: allowed ? null : Math.ceil(retryAfterMs / 1000),
+          };
+        },
+      },
       customRules: {
         "/sign-in/email": { window: 60, max: 5 },
         "/sign-up/email": { window: 60, max: 5 },
@@ -147,7 +162,7 @@ export function createMerchantAuth(database = getDb(), env = getEnv()) {
         if (
           ctx.path === "/sign-in/email" &&
           typeof ctx.body?.email === "string" &&
-          !emailAttemptAllowed(ctx.body.email, env.BETTER_AUTH_SECRET!)
+          !(await emailAttemptAllowed(ctx.body.email, { db: database }))
         )
           throw new APIError("TOO_MANY_REQUESTS", {
             message: "Unable to sign in. Try again later.",
@@ -175,10 +190,7 @@ export function createMerchantAuth(database = getDb(), env = getEnv()) {
       }),
       after: createAuthMiddleware(async (ctx) => {
         if (ctx.path === "/sign-in/email" && ctx.context.newSession)
-          clearEmailAttempts(
-            ctx.context.newSession.user.email,
-            env.BETTER_AUTH_SECRET!,
-          );
+          await clearEmailAttempts(ctx.context.newSession.user.email, database);
       }),
     },
     plugins: [
@@ -199,4 +211,15 @@ export function createMerchantAuth(database = getDb(), env = getEnv()) {
     ],
   });
 }
-export const auth = createMerchantAuth();
+/** Looks up the current request's database each time, so one login set-up serves every request. */
+const requestDb = new Proxy({} as Db, {
+  get(_, key) {
+    const db = getDb(),
+      value = Reflect.get(db, key);
+    return typeof value === "function" ? value.bind(db) : value;
+  },
+});
+let instance: ReturnType<typeof createMerchantAuth> | undefined;
+export function getAuth() {
+  return (instance ??= createMerchantAuth(requestDb));
+}

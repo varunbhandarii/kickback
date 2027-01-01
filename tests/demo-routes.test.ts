@@ -8,7 +8,6 @@ import { POST as demoAction } from "@/app/api/admin/demo/[action]/route";
 import { GET as runRoute } from "@/app/api/demo/runs/[id]/route";
 import { GET as statusRoute } from "@/app/api/status/route";
 import { demoPathsOff } from "@/lib/demo/runs";
-import { resetRateLimits } from "@/lib/rate-limit";
 const bearer = { authorization: "Bearer " + "x".repeat(32) };
 const req = (path: string, init: RequestInit = {}) => new Request("https://app.test" + path, init);
 describe("demo admin and public routes", () => {
@@ -17,7 +16,6 @@ describe("demo admin and public routes", () => {
   beforeEach(async () => {
     await resetDb();
     await getDb().delete(demoBuyers);
-    resetRateLimits();
     await fixture();
   });
   it("needs the operator bearer and sandbox demo mode", async () => {
