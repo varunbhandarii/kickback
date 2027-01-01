@@ -41,6 +41,8 @@ export function localDay(date: Date, tz: string) {
 }
 const dayNumber = (date: Date, tz: string) =>
   Date.parse(`${localDay(date, tz)}T00:00:00Z`) / 86400000;
+/** PayPal stamps the payment time; a computer with a slightly slow clock must still count it. */
+const CLOCK_SLACK_MS = 2 * 60000;
 export function evaluate(
   input: ProgramSpec,
   visits: VisitView[],
@@ -55,7 +57,7 @@ export function evaluate(
   const qualifying = visits
     .filter(
       (v) =>
-        v.startedAt <= now &&
+        +v.startedAt <= +now + CLOCK_SLACK_MS &&
         (options?.includeFixtures || v.source !== "FIXTURE"),
     )
     .toSorted(

@@ -64,9 +64,14 @@ describe("reward rules", () => {
     expect(run(history(5, 300)).intents).toHaveLength(1));
   it("excludes future visits", () =>
     expect(
-      run([{ ...history(1)[0], startedAt: new Date(now.getTime() + 1) }])
+      run([{ ...history(1)[0], startedAt: new Date(now.getTime() + 3 * 60000) }])
         .progress.current,
     ).toBe(0));
+  it("counts a payment stamped shortly ahead of a slow clock", () => {
+    const paidNow = (ahead: number) => [...history(4), { ...history(1)[0], id: "paid", startedAt: new Date(+now + ahead) }];
+    expect(run(paidNow(45000)).intents).toHaveLength(1);
+    expect(run(paidNow(5 * 60000)).intents).toHaveLength(0);
+  });
   it("does not mutate its inputs", () => {
     const rows = history(8).reverse(),
       copy = structuredClone(rows);
